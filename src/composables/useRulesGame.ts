@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import type {
   GamePhase,
   KingdomStats,
@@ -6,19 +6,34 @@ import type {
   GameOverReason,
   RuleDilemma,
   RuleChoice,
-  LastChoiceFeedback,
+  OutcomeMoment,
 } from '../types/game'
 import { INITIAL_STATS, TURN_LIMIT } from '../game/constants'
 import { pickRuleDilemma, resolveRuleChoice } from '../game/rulesEngine'
 import { checkGameOver, checkVictory } from '../game/state'
-import { formatStatChanges, QUALITY_META } from '../game/visuals'
+import { formatStatChanges } from '../game/visuals'
+import {
+  getAdvisorQuip,
+  getCrownStability,
+  getSeasonLabel,
+  STREAK_BAD_THRESHOLD,
+  STREAK_GOOD_THRESHOLD,
+} from '../game/rulesMeta'
+import { buildFollowUpDilemma, getFollowUpId } from '../game/rulesFollowups'
+import { applyDelta } from '../game/stats'
+import { useSound } from './useSound'
 
 const RECENT_MEMORY = 6
+const OUTCOME_MS = 1700
 
 let logId = 0
 
 function nextLogId() {
   return `log-${++logId}`
+}
+
+function wait(ms: number) {
+  return new Promise((r) => setTimeout(r, ms))
 }
 
 export function useRulesGame() {
@@ -30,7 +45,19 @@ export function useRulesGame() {
   const isProcessing = ref(false)
   const gameOver = ref<GameOverReason | null>(null)
   const recentDilemmaIds = ref<string[]>([])
-  const lastFeedback = ref<LastChoiceFeedback | null>(null)
+  const outcomeMoment = ref<OutcomeMoment | null>(null)
+  const pendingFollowUpId = ref<string | null>(null)
+  const wisdomStreak = ref(0)
+  const blunderStreak = ref(0)
+  const cardKey = ref(0)
+
+  const sound = useSound()
+
+  const season = computed(() => getSeasonLabel(turn.value || 1))
+  const crownStability = computed(() =>
+    getCrownStability(stats.value, wisdomStreak.value, blunderStreak.value),
+  )
+  const isFollowUp = computed(() => dilemma.value?.isFollowUp ?? false)
 
   function pushLog(
     type: LogEntry['type'],
@@ -56,38 +83,84 @@ export function useRulesGame() {
   }
 
   function presentDilemma() {
-    dilemma.value = pickRuleDilemma(stats.value, recentDilemmaIds.value)
+    if (pendingFollowUpId.value) {
+      const follow = buildFollowUpDilemma(pendingFollowUpId.value)
+      pendingFollowUpId.value = null
+      if (follow) {
+        dilemma.value = { ...follow, isFollowUp: true }
+        rememberDilemma(dilemma.value.id)
+        cardKey.value += 1
+        sound.play('followup')
+        pushLog('system', '⚑ Продолжение истории — последствия прошлого совета.')
+        pushLog('dilemma', dilemma.value.text, dilemma.value.speaker)
+        return
+      }
+    }
+
+    dilemma.value = pickRuleDilemma(stats.value, recentDilemmaIds.value, {
+      crisisBias: blunderStreak.value >= STREAK_BAD_THRESHOLD,
+    })
     rememberDilemma(dilemma.value.id)
-    lastFeedback.value = null
+    cardKey.value += 1
+    sound.play('card')
     pushLog('dilemma', dilemma.value.text, dilemma.value.speaker)
   }
 
   function start() {
+    sound.prime()
     stats.value = { ...INITIAL_STATS }
     turn.value = 1
     log.value = []
     gameOver.value = null
     recentDilemmaIds.value = []
-    lastFeedback.value = null
+    outcomeMoment.value = null
+    pendingFollowUpId.value = null
+    wisdomStreak.value = 0
+    blunderStreak.value = 0
     phase.value = 'playing'
     pushLog(
       'system',
-      'Режим совета: три приказа — мудрый, опасный и спорный. Выберите один.',
+      'Как в Reigns: смотрите на стрелки последствий, держите корону в равновесии. Серия мудрых решений даёт бонус.',
     )
     presentDilemma()
   }
 
-  function choose(choice: RuleChoice) {
+  async function choose(choice: RuleChoice) {
     if (!dilemma.value || isProcessing.value || phase.value !== 'playing') return
 
     isProcessing.value = true
     const d = dilemma.value
-    const meta = QUALITY_META[choice.quality]
+
+    if (choice.quality === 'good') {
+      wisdomStreak.value += 1
+      blunderStreak.value = 0
+      sound.play('good')
+    } else if (choice.quality === 'bad') {
+      blunderStreak.value += 1
+      wisdomStreak.value = 0
+      sound.play('bad')
+    } else {
+      wisdomStreak.value = Math.max(0, wisdomStreak.value - 1)
+      sound.play('risky')
+    }
 
     pushLog('command', choice.label, 'Король', choice.quality)
 
-    const { stats: next, extraGold } = resolveRuleChoice(d, choice, stats.value)
+    let { stats: next, extraGold } = resolveRuleChoice(d, choice, stats.value)
+    let streakMessage: string | undefined
+
+    if (wisdomStreak.value >= STREAK_GOOD_THRESHOLD) {
+      next = applyDelta(next, { morale: 4, prestige: 3 })
+      streakMessage = `Серия мудрых решений (${STREAK_GOOD_THRESHOLD})! Народ ликует.`
+      wisdomStreak.value = 0
+      sound.play('streak')
+      pushLog('system', streakMessage)
+    }
+
     stats.value = next
+
+    const followId = getFollowUpId(d.id, choice.quality)
+    if (followId) pendingFollowUpId.value = followId
 
     const changes = formatStatChanges(choice.delta)
     const bonus = extraGold ? `, казна +${extraGold}` : ''
@@ -98,16 +171,24 @@ export function useRulesGame() {
       choice.quality,
     )
 
-    lastFeedback.value = {
+    outcomeMoment.value = {
       quality: choice.quality,
       label: choice.label,
-      headline: meta.label,
+      outcome: choice.outcome,
+      delta: choice.delta,
+      extraGold,
+      quip: getAdvisorQuip(choice.quality),
+      streakMessage,
     }
+
+    await wait(OUTCOME_MS)
+    outcomeMoment.value = null
 
     const defeat = checkGameOver(stats.value)
     if (defeat) {
       gameOver.value = defeat
       phase.value = 'gameover'
+      sound.play('defeat')
       isProcessing.value = false
       return
     }
@@ -117,6 +198,7 @@ export function useRulesGame() {
     if (victory) {
       gameOver.value = victory
       phase.value = 'gameover'
+      sound.play(victory.victory ? 'victory' : 'defeat')
       isProcessing.value = false
       return
     }
@@ -133,7 +215,14 @@ export function useRulesGame() {
     log,
     isProcessing,
     gameOver,
-    lastFeedback,
+    outcomeMoment,
+    wisdomStreak,
+    blunderStreak,
+    crownStability,
+    season,
+    isFollowUp,
+    cardKey,
+    sound,
     start,
     choose,
     turnLimit: TURN_LIMIT,

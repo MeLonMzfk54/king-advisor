@@ -36,12 +36,16 @@ function shuffle<T>(arr: T[]): T[] {
 export function pickRuleDilemma(
   stats: KingdomStats,
   recentIds: string[],
+  options?: { crisisBias?: boolean },
 ): RuleDilemma {
   const eligible = RULES_CATALOG.filter((t) => scoreTemplate(t, stats, recentIds) > 0)
   const pool = eligible.length > 0 ? eligible : RULES_CATALOG
 
   const weighted = pool.flatMap((t) => {
-    const w = Math.max(1, scoreTemplate(t, stats, recentIds))
+    let w = Math.max(1, scoreTemplate(t, stats, recentIds))
+    if (options?.crisisBias && (t.tags.includes('riot') || t.tags.includes('famine') || t.tags.includes('war'))) {
+      w += 4
+    }
     return Array.from({ length: w }, () => t)
   })
 

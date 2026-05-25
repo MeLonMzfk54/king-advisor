@@ -5,6 +5,7 @@ const props = defineProps<{
   stats: KingdomStats
   turn: number
   turnLimit: number
+  pulseKey?: number
 }>()
 
 const rows: { key: ResourceKey; label: string; icon: string }[] = [
@@ -27,7 +28,12 @@ function barClass(value: number) {
     <header>
       <span>Совет {{ turn }} / {{ turnLimit }}</span>
     </header>
-    <div v-for="row in rows" :key="row.key" class="stat-row">
+    <div
+      v-for="row in rows"
+      :key="row.key"
+      class="stat-row"
+      :class="{ pulse: pulseKey }"
+    >
       <div class="stat-label">
         <span class="icon">{{ row.icon }}</span>
         {{ row.label }}

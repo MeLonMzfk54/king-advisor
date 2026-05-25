@@ -11,7 +11,7 @@ export interface RuleDilemmaTemplate {
   choices: [RuleChoiceTemplate, RuleChoiceTemplate, RuleChoiceTemplate]
 }
 
-interface RuleChoiceTemplate {
+export interface RuleChoiceTemplate {
   quality: ChoiceQuality
   label: string
   delta: StatDelta

@@ -12,7 +12,6 @@ export type GameMode = 'rules' | 'ai'
 
 export type GamePhase = 'start' | 'playing' | 'gameover'
 
-/** Правильный / неправильный / спорный — только в режиме правил */
 export type ChoiceQuality = 'good' | 'bad' | 'risky'
 
 export type SceneId =
@@ -55,6 +54,7 @@ export interface RuleDilemma {
   text: string
   tags: string[]
   choices: RuleChoice[]
+  isFollowUp?: boolean
 }
 
 export interface AiTurn {
@@ -80,8 +80,12 @@ export interface GameOverReason {
   victory?: boolean
 }
 
-export interface LastChoiceFeedback {
+export interface OutcomeMoment {
   quality: ChoiceQuality
   label: string
-  headline: string
+  outcome: string
+  delta: StatDelta
+  extraGold: number
+  quip: string
+  streakMessage?: string
 }

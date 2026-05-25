@@ -874,3 +874,317 @@ body {
   color: #c45c5c;
   font-size: 0.9rem;
 }
+
+/* ——— Rules mode polish (Reigns-like) ——— */
+
+.rules-center {
+  position: relative;
+  min-height: 420px;
+}
+
+.rules-layout .rules-log {
+  max-height: 65vh;
+  opacity: 0.92;
+}
+
+.sound-toggle {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.45rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--cream-dim);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.sound-toggle.off {
+  opacity: 0.7;
+}
+
+/* Crown meter */
+.crown-meter {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  border-radius: 4px;
+}
+
+.crown-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: Cinzel, serif;
+  font-size: 0.75rem;
+  color: var(--gold-dim);
+  margin-bottom: 0.4rem;
+}
+
+.crown-value {
+  color: var(--gold);
+}
+
+.crown-track {
+  height: 8px;
+  background: #0a0806;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.crown-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.crown-fill.high {
+  background: linear-gradient(90deg, #3d6b4f, #6fcf97);
+}
+.crown-fill.mid {
+  background: linear-gradient(90deg, #8a7120, #c9a227);
+}
+.crown-fill.low {
+  background: linear-gradient(90deg, #8b2e2e, #c45c5c);
+}
+
+.streak-hint {
+  font-size: 0.72rem;
+  margin: 0.4rem 0 0;
+}
+
+.streak-hint.good {
+  color: #6fcf97;
+}
+.streak-hint.bad {
+  color: #e88;
+}
+
+/* Dilemma card — advisor */
+.dilemma-card.mode-rules {
+  border-width: 2px;
+  box-shadow: 0 8px 24px #0006;
+}
+
+.dilemma-card.is-followup {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px #c9a22733;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.7rem;
+}
+
+.season {
+  color: var(--gold-dim);
+  font-family: Cinzel, serif;
+  letter-spacing: 0.04em;
+}
+
+.followup-badge {
+  background: #3d3010;
+  color: var(--gold);
+  padding: 0.1rem 0.4rem;
+  border-radius: 2px;
+  border: 1px solid var(--gold-dim);
+}
+
+.scene-tag {
+  color: var(--cream-dim);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+.advisor-row {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.advisor-portrait {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: #0f0c0a;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.card-deal-enter-active {
+  animation: card-in 0.45s ease;
+}
+.card-deal-leave-active {
+  animation: card-out 0.25s ease;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+@keyframes card-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Outcome overlay */
+.outcome-overlay {
+  margin: 1rem 0;
+  padding: 1.25rem;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  text-align: center;
+  animation: outcome-pulse 0.5s ease;
+}
+
+@keyframes outcome-pulse {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.outcome-type {
+  font-family: Cinzel, serif;
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+
+.outcome-icon {
+  margin-right: 0.35rem;
+}
+
+.outcome-text {
+  font-size: 1.05rem;
+  margin: 0 0 0.35rem;
+  color: var(--cream);
+}
+
+.outcome-quip {
+  font-style: italic;
+  color: var(--cream-dim);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.outcome-streak {
+  margin: 0.5rem 0 0;
+  color: #6fcf97;
+  font-size: 0.85rem;
+}
+
+.outcome-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.preview-chip {
+  font-size: 0.8rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  background: #0005;
+}
+
+.preview-chip.up {
+  color: #6fcf97;
+}
+.preview-chip.down {
+  color: #e88;
+}
+
+.outcome-pop-enter-active,
+.outcome-pop-leave-active {
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.outcome-pop-enter-from,
+.outcome-pop-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Choice previews */
+.choice-btn {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+}
+
+.choice-previews {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.mini-preview {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 2px;
+  background: #0004;
+}
+
+.mini-preview.up {
+  color: #6fcf97;
+}
+.mini-preview.down {
+  color: #e88;
+}
+
+.choice-btn:hover:not(:disabled) {
+  transform: translateX(6px) scale(1.01);
+}
+
+.stats-panel .stat-row.pulse .bar-fill {
+  transition: width 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.dilemma-card.shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
