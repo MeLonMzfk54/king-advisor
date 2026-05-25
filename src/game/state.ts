@@ -36,12 +36,14 @@ export function checkVictory(stats: KingdomStats, turn: number): GameOverReason 
     if (avg >= 45) {
       return {
         title: 'Мудрое правление',
-        message: `Вы продержались ${TURN_LIMIT} советов. Королевство процветает под вашей короной.`,
+        message: `Вы продержались ${TURN_LIMIT} советов. Королевство процветает.`,
+        victory: true,
       }
     }
     return {
       title: 'Трудные времена',
-      message: `${TURN_LIMIT} советов позади, но королевство ослабло. История запомнит вас неоднозначно.`,
+      message: `${TURN_LIMIT} советов позади, но королевство ослабло.`,
+      victory: false,
     }
   }
   return null

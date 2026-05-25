@@ -10,7 +10,11 @@ defineProps<{
   <section class="event-log">
     <h2>Хроника двора</h2>
     <ul>
-      <li v-for="entry in entries" :key="entry.id" :class="entry.type">
+      <li
+        v-for="entry in entries"
+        :key="entry.id"
+        :class="[entry.type, entry.quality ? `q-${entry.quality}` : '']"
+      >
         <span v-if="entry.speaker" class="speaker">{{ entry.speaker }}:</span>
         {{ entry.text }}
       </li>

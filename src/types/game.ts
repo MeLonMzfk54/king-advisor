@@ -8,35 +8,28 @@ export interface KingdomStats {
   prestige: number
 }
 
-export type GameAction =
-  | 'aid_peasants'
-  | 'raise_taxes'
-  | 'prepare_army'
-  | 'distribute_grain'
-  | 'negotiate_peace'
-  | 'declare_war'
-  | 'refuse_war'
-  | 'invest_trade'
-  | 'punish_nobles'
-  | 'forgive_debt'
-  | 'ignore'
-  | 'unknown'
+export type GameMode = 'rules' | 'ai'
 
-export interface DilemmaOption {
-  action: GameAction
-  label: string
-  example: string
-}
+export type GamePhase = 'start' | 'playing' | 'gameover'
 
-export interface Dilemma {
-  id: string
-  speaker: string
-  role: string
-  text: string
-  tags: string[]
-  weight?: number
-  options: DilemmaOption[]
-}
+/** Правильный / неправильный / спорный — только в режиме правил */
+export type ChoiceQuality = 'good' | 'bad' | 'risky'
+
+export type SceneId =
+  | 'court'
+  | 'famine'
+  | 'war'
+  | 'riot'
+  | 'trade'
+  | 'plague'
+  | 'church'
+  | 'diplomacy'
+  | 'mine'
+  | 'spy'
+  | 'harvest'
+  | 'bandits'
+
+export type KingdomMood = 'prosperous' | 'stable' | 'troubled' | 'crisis'
 
 export interface StatDelta {
   gold?: number
@@ -46,19 +39,30 @@ export interface StatDelta {
   prestige?: number
 }
 
-export interface ParsedAlternative {
-  action: GameAction
+export interface RuleChoice {
+  id: string
   label: string
-  score: number
+  quality: ChoiceQuality
+  delta: StatDelta
+  outcome: string
 }
 
-export interface ParsedDecision {
-  action: GameAction
-  confidence: number
-  summary: string
-  source: 'ai' | 'rules' | 'quick'
-  alternatives?: ParsedAlternative[]
-  needsClarification?: boolean
+export interface RuleDilemma {
+  id: string
+  scene: SceneId
+  speaker: string
+  role: string
+  text: string
+  tags: string[]
+  choices: RuleChoice[]
+}
+
+export interface AiTurn {
+  speaker: string
+  role: string
+  situation: string
+  scene: SceneId
+  kingdomNarrative: string
 }
 
 export interface LogEntry {
@@ -67,11 +71,17 @@ export interface LogEntry {
   type: 'dilemma' | 'command' | 'outcome' | 'system'
   text: string
   speaker?: string
+  quality?: ChoiceQuality
 }
-
-export type GamePhase = 'start' | 'playing' | 'gameover'
 
 export interface GameOverReason {
   title: string
   message: string
+  victory?: boolean
+}
+
+export interface LastChoiceFeedback {
+  quality: ChoiceQuality
+  label: string
+  headline: string
 }

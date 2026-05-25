@@ -7,15 +7,21 @@ defineProps<{
 
 defineEmits<{
   restart: []
+  menu: []
 }>()
 </script>
 
 <template>
-  <section class="game-over">
+  <section class="game-over" :class="{ victory: result.victory }">
     <h2>{{ result.title }}</h2>
     <p>{{ result.message }}</p>
-    <button type="button" class="btn-primary" @click="$emit('restart')">
-      Новое правление
-    </button>
+    <div class="game-over-actions">
+      <button type="button" class="btn-primary" @click="$emit('restart')">
+        Играть снова
+      </button>
+      <button type="button" class="btn-secondary" @click="$emit('menu')">
+        Выбор режима
+      </button>
+    </div>
   </section>
 </template>

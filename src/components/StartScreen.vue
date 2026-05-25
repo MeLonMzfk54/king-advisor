@@ -4,7 +4,8 @@ defineProps<{
 }>()
 
 defineEmits<{
-  start: []
+  startRules: []
+  startAi: []
 }>()
 </script>
 
@@ -12,24 +13,44 @@ defineEmits<{
   <section class="start-screen">
     <p class="eyebrow">Стратегия · Симулятор королевства</p>
     <h1>Король и советник</h1>
-    <p class="lead">
-      NPC приносят дилеммы — засуха, война, голод. Отвечайте голосом или текстом.
-      Игра разберёт приказ и изменит судьбу королевства.
-    </p>
-    <ul class="features">
-      <li>Быстрые приказы — кнопки всегда срабатывают</li>
-      <li>Голос и текст с подсказками к каждой ситуации</li>
-      <li>
-        {{
-          aiEnabled
-            ? 'ИИ + умный разбор по контексту'
-            : 'Разбор по контексту ситуации (ключ OpenAI — опционально)'
-        }}
-      </li>
-      <li>14 типов событий, без повторов подряд</li>
-    </ul>
-    <button type="button" class="btn-primary" @click="$emit('start')">
-      Взойти на трон
-    </button>
+    <p class="lead">Два режима — строгий совет без ИИ или живой двор под управлением ИИ.</p>
+
+    <div class="mode-cards">
+      <article class="mode-card mode-rules">
+        <h2>Совет короны</h2>
+        <p>Без ИИ. Только выбор из трёх приказов: мудрый, опасный и спорный.</p>
+        <ul>
+          <li>14 сюжетов, без повторов подряд</li>
+          <li>Чёткие последствия по правилам</li>
+          <li>Визуал сцены и состояния земель</li>
+        </ul>
+        <button type="button" class="btn-primary" @click="$emit('startRules')">
+          Играть по правилам
+        </button>
+      </article>
+
+      <article class="mode-card mode-ai" :class="{ disabled: !aiEnabled }">
+        <h2>Живой двор <span v-if="aiEnabled" class="badge">ИИ</span></h2>
+        <p v-if="aiEnabled">
+          Полностью ИИ: уникальные ситуации, свободные приказы голосом и текстом.
+        </p>
+        <p v-else class="mode-locked">
+          Нужен <code>VITE_OPENAI_API_KEY</code> в файле <code>.env</code>
+        </p>
+        <ul v-if="aiEnabled">
+          <li>Каждый ход — новая история</li>
+          <li>ИИ меняет показатели и сюжет</li>
+          <li>Голос и текст</li>
+        </ul>
+        <button
+          type="button"
+          class="btn-primary btn-ai"
+          :disabled="!aiEnabled"
+          @click="$emit('startAi')"
+        >
+          Играть с ИИ
+        </button>
+      </article>
+    </div>
   </section>
 </template>
